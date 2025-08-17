@@ -1,0 +1,34 @@
+{
+    "plus_button_region": {
+        "left": 1409,
+        "top": 318,
+        "width": 29,
+        "height": 30
+    },
+    "stop_condition_region": {
+        "left": 1091,
+        "top": 495,
+        "width": 28,
+        "height": 12
+    },
+    "boy_button_coords": {
+        "x": 1428,
+        "y": 541
+    },
+    "button_1_coords": {
+        "x": 1867,
+        "y": 310
+    },
+    "button_2_coords": {
+        "x": 1280,
+        "y": 857
+    },
+    "button_3_coords": {
+        "x": 1433,
+        "y": 856
+    },
+    "scroll_start_coords": {
+        "x": 1403,
+        "y": 231
+    }
+}

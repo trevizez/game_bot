@@ -1,0 +1,24 @@
+{
+    "search_button_coords": {
+        "x": 1229,
+        "y": 972
+    },
+    "join_button_coords": {
+        "x": 1863,
+        "y": 826
+    },
+    "boy_button_coords": {
+        "x": 1431,
+        "y": 495
+    },
+    "stop_condition_region": {
+        "left": 1092,
+        "top": 496,
+        "width": 29,
+        "height": 13
+    },
+    "search2_button_coords": {
+        "x": 1434,
+        "y": 963
+    }
+}
