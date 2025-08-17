@@ -45,6 +45,14 @@ class GameAutomation:
             'width': 150,  # Замените на ваши размеры
             'height': 80   # Замените на ваши размеры
         }
+
+        # Координаты для поиска кнопки "ARA.png" (укажите свои)
+        self.sara_condition_region = {
+            'left': 100,  # Замените на ваши координаты
+            'top': 100,  # Замените на ваши координаты
+            'width': 150,  # Замените на ваши размеры
+            'height': 80  # Замените на ваши размеры
+        }
         
         # Координаты для кнопки "Boy.png" (укажите свои)
         self.boy_button_coords = {
@@ -57,7 +65,14 @@ class GameAutomation:
             'x': 300,  # Замените на ваши координаты X
             'y': 200   # Замените на ваши координаты Y
         }
-        
+        self.search2_button_coords = {
+            'x': 300,  # Замените на ваши координаты X
+            'y': 200  # Замените на ваши координаты Y
+        }
+        self.back_button_coords = {
+            'x': 500,  # Замените на ваши координаты X
+            'y': 400   # Замените на ваши координаты Y
+        }
         # Координаты для кнопки "Вступление" (укажите свои)
         self.join_button_coords = {
             'x': 600,  # Замените на ваши координаты X
@@ -103,7 +118,8 @@ class GameAutomation:
             'Стягивание': 'TYAG.png',
             'Применить': 'Primenit.png',
             'X': 'X.png',
-            'BOAT': 'BOAT.png'
+            'BOAT': 'BOAT.png',
+            'ARA': 'ARA.png',
         }
         
         for name, filename in template_files.items():
@@ -397,83 +413,93 @@ class GameAutomation:
         
         print("✅ Цикл периодических действий завершен")
         return True
-    
+
     def rally_cycle(self):
         """Один цикл автоматизации для рейдов"""
+        # Проверка условия остановки
+        if self.check_stop_rally_condition():
+            print("🛑 Обнаружено условие остановки (кнопка '4.png' или 'ARA.png')")
+            print("⏳ Ожидание исчезновения кнопки '4.png'... или 'ARA.png'...")
+
+            # Ожидание исчезновения кнопки "4.png"
+            while self.check_stop_rally_condition():
+                time.sleep(0.5)
+
+            print("✅ Кнопка '4.png'или 'ARA.png' исчезла, продолжаем автоматизацию")
         print("\n🔄 Начало цикла рейда")
-        
+
         # 1. Нажатие на кнопку "Поиск" по координатам
         x, y = self.search_button_coords['x'], self.search_button_coords['y']
         print(f"🎯 Нажатие на кнопку 'Поиск' по координатам ({x}, {y})")
-        
+
         success = self.key_mapper.click_mouse(x, y)
         if not success:
             print("❌ Не удалось нажать кнопку 'Поиск' по координатам")
             return False
         else:
             print("✅ Нажата кнопка 'Поиск' по координатам")
-        
+
         time.sleep(1)  # Пауза для появления результатов поиска
-        
+
+        # 1. Нажатие на кнопку "Поиск2" по координатам
+        x, y = self.search2_button_coords['x'], self.search2_button_coords['y']
+        print(f"🎯 Нажатие на кнопку 'Поиск2' по координатам ({x}, {y})")
+
+        success = self.key_mapper.click_mouse(x, y)
+        if not success:
+            print("❌ Не удалось нажать кнопку 'Поиск' по координатам")
+            return False
+        else:
+            print("✅ Нажата кнопка 'Поиск' по координатам")
+
+        time.sleep(1)  # Пауза для появления результатов поиска
+
         # 2. Нажатие на кнопку "Стягивание" (TYAG.png)
         if not self.click_button('Стягивание'):
             print("❌ Не удалось нажать кнопку 'Стягивание'")
             return False
-        
+
         time.sleep(1)  # Пауза для обработки
-        
+
         # 3. Проверка наличия кнопки "Применить" (Primenit.png)
         print("🔍 Проверка наличия кнопки 'Применить'...")
         found, _ = self.find_button_on_screen('Применить', threshold=0.7)
-        
+
         if found:
             print("✅ Кнопка 'Применить' найдена, нажимаем её")
             if not self.click_button('Применить'):
                 print("❌ Не удалось нажать кнопку 'Применить'")
                 return False
-            
+
             time.sleep(0.5)  # Пауза после нажатия Применить
-            
+
             # 4. Нажатие на кнопку "X" (X.png)
             if not self.click_button('X'):
                 print("❌ Не удалось нажать кнопку 'X'")
                 return False
-            
+
             time.sleep(0.5)  # Пауза после нажатия X
-            
+
             # 5. Повторное нажатие на кнопку "Стягивание"
             if not self.click_button('Стягивание'):
                 print("❌ Не удалось нажать кнопку 'Стягивание' повторно")
                 return False
-            
+
             time.sleep(1)  # Пауза для обработки
         else:
             print("ℹ️ Кнопка 'Применить' не найдена, продолжаем")
-        
-        # 6. Нажатие на кнопку "Вступление" по координатам
-        x, y = self.join_button_coords['x'], self.join_button_coords['y']
-        print(f"🎯 Нажатие на кнопку 'Вступление' по координатам ({x}, {y})")
-        
-        success = self.key_mapper.click_mouse(x, y)
-        if not success:
-            print("❌ Не удалось нажать кнопку 'Вступление' по координатам")
-            return False
-        else:
-            print("✅ Нажата кнопка 'Вступление' по координатам")
-        
-        time.sleep(0.5)  # Пауза для обработки
-        
+
         # 7. Нажатие на кнопку "Boy.png" по координатам
         x, y = self.boy_button_coords['x'], self.boy_button_coords['y']
         print(f"🎯 Нажатие на кнопку 'Boy.png' по координатам ({x}, {y})")
-        
+
         success = self.key_mapper.click_mouse(x, y)
         if not success:
             print("❌ Не удалось нажать кнопку 'Boy.png' по координатам")
             return False
         else:
             print("✅ Нажата кнопка 'Boy.png' по координатам")
-        
+
         print("✅ Цикл рейда завершен")
         return True
     
@@ -486,6 +512,17 @@ class GameAutomation:
         """
         found, _ = self.find_button_on_screen('Стоп', region=self.stop_condition_region)
         return found
+
+    def check_stop_rally_condition(self):
+        """
+        Проверка условия остановки (наличие кнопки "4.png")
+
+        Returns:
+            bool: True если нужно остановиться
+        """
+        found, _ = self.find_button_on_screen('Стоп', region=self.stop_condition_region)
+        sara_found, _ = self.find_button_on_screen('ARA', region=self.sara_condition_region)
+        return found or sara_found
     
     def run_automation(self):
         """Запуск автоматизации"""
@@ -507,8 +544,8 @@ class GameAutomation:
         try:
             while True:
                 if self.running:
-                    cycle_count += 1
-                    print(f"\n🔄 Цикл #{cycle_count}")
+                    # cycle_count += 1
+                    # print(f"\n🔄 Цикл #{cycle_count}")
                     
                     # Проверка необходимости выполнения периодических действий
                     # current_time = time.time()
@@ -534,7 +571,7 @@ class GameAutomation:
                         print("✅ Кнопка '4.png' исчезла, продолжаем автоматизацию")
                     
                     # Выполнение цикла автоматизации
-                    if not self.automation_cycle():
+                    if not self.automation_cycle() or not self.rally_cycle():
                         print("❌ Ошибка в цикле автоматизации")
                         time.sleep(5)  # Пауза перед повтором
                     
@@ -603,6 +640,39 @@ class GameAutomation:
         }
         
         print(f"✅ Область для '4.png': {self.stop_condition_region}")
+
+        # Настройка области для кнопки "ARA.png"
+        print("\n2. Настройка области для кнопки 'ARA.png':")
+        print("Переместите мышь в левый верхний угол области и нажмите Enter...")
+        input()
+        sara_x, sara_y = pyautogui.position()
+
+        print("Теперь переместите мышь в правый нижний угол области и нажмите Enter...")
+        input()
+        s_end_x, s_end_y = pyautogui.position()
+
+        self.sara_condition_region = {
+            'left': min(sara_x, s_end_x),
+            'top': min(sara_y, s_end_y),
+            'width': abs(s_end_x - sara_x),
+            'height': abs(s_end_y - sara_y)
+        }
+
+        print(f"✅ Область для 'ARA.png': {self.sara_condition_region}")
+
+        # Настройка координат кнопки "Поиск"
+        print("\n1. Настройка координат кнопки 'Поиск':")
+        print("Переместите мышь на кнопку 'Поиск' и нажмите Enter...")
+        input()
+        search_x, search_y = pyautogui.position()
+        print(f"🎯 Координаты кнопки 'Поиск': ({search_x}, {search_y})")
+
+        # Настройка координат дл кнопки Поиск2
+        print("\n1. Настройка координат кнопки 'Поиск2':")
+        print("Переместите мышь на кнопку 'Поиск2' и нажмите Enter...")
+        input()
+        search2_x, search2_y = pyautogui.position()
+        print(f"🎯 Координаты кнопки 'Поиск2': ({search2_x}, {search2_y})")
         
         # Настройка координат для кнопки "Boy.png"
         print("\n3. Настройка координат для кнопки 'Boy.png':")
@@ -614,64 +684,81 @@ class GameAutomation:
             'x': boy_x,
             'y': boy_y
         }
-        
+        self.search_button_coords = {'x': search_x, 'y': search_y}
+        self.search2_button_coords = {'x': search2_x, 'y': search2_y}
+
+        print(f"✅ Координаты для 'Boy.png': ({boy_x}, {boy_y})")
+
+        # Настройка координат для кнопки "Back.png"
+        print("\n3. Настройка координат для кнопки 'Back.png':")
+        print("Переместите мышь на кнопку 'Back.png' и нажмите Enter...")
+        input()
+        back_x, back_y = pyautogui.position()
+
+        self.back_button_coords = {
+            'x': back_x,
+            'y': back_y
+        }
+        self.search_button_coords = {'x': search_x, 'y': search_y}
+        self.search2_button_coords = {'x': search2_x, 'y': search2_y}
+
         print(f"✅ Координаты для 'Boy.png': ({boy_x}, {boy_y})")
         
-        # Настройка координат для периодических действий
-        print("\n4. Настройка координат для периодических действий:")
-        
-        # Кнопка "1"
-        print("\n4.1. Настройка координат кнопки '1':")
-        print("Переместите мышь на кнопку '1' и нажмите Enter...")
-        input()
-        button1_x, button1_y = pyautogui.position()
-        
-        self.button_1_coords = {
-            'x': button1_x,
-            'y': button1_y
-        }
-        
-        print(f"✅ Координаты для кнопки '1': ({button1_x}, {button1_y})")
-        
-        # Кнопка "2"
-        print("\n4.2. Настройка координат кнопки '2':")
-        print("Переместите мышь на кнопку '2' и нажмите Enter...")
-        input()
-        button2_x, button2_y = pyautogui.position()
-        
-        self.button_2_coords = {
-            'x': button2_x,
-            'y': button2_y
-        }
-        
-        print(f"✅ Координаты для кнопки '2': ({button2_x}, {button2_y})")
-        
-        # Кнопка "3"
-        print("\n4.3. Настройка координат кнопки '3':")
-        print("Переместите мышь на кнопку '3' и нажмите Enter...")
-        input()
-        button3_x, button3_y = pyautogui.position()
-        
-        self.button_3_coords = {
-            'x': button3_x,
-            'y': button3_y
-        }
-        
-        print(f"✅ Координаты для кнопки '3': ({button3_x}, {button3_y})")
-        
-        # Настройка координат для начала скроллинга
-        print("\n4.4. Настройка координат для начала скроллинга:")
-        print("Переместите мышь в область, где должен начаться скроллинг, и нажмите Enter...")
-        input()
-        scroll_x, scroll_y = pyautogui.position()
-        
-        self.scroll_start_coords = {
-            'x': scroll_x,
-            'y': scroll_y
-        }
-        
-        print(f"✅ Координаты для начала скроллинга: ({scroll_x}, {scroll_y})")
-        
+        # # Настройка координат для периодических действий
+        # print("\n4. Настройка координат для периодических действий:")
+        #
+        # # Кнопка "1"
+        # print("\n4.1. Настройка координат кнопки '1':")
+        # print("Переместите мышь на кнопку '1' и нажмите Enter...")
+        # input()
+        # button1_x, button1_y = pyautogui.position()
+        #
+        # self.button_1_coords = {
+        #     'x': button1_x,
+        #     'y': button1_y
+        # }
+        #
+        # print(f"✅ Координаты для кнопки '1': ({button1_x}, {button1_y})")
+        #
+        # # Кнопка "2"
+        # print("\n4.2. Настройка координат кнопки '2':")
+        # print("Переместите мышь на кнопку '2' и нажмите Enter...")
+        # input()
+        # button2_x, button2_y = pyautogui.position()
+        #
+        # self.button_2_coords = {
+        #     'x': button2_x,
+        #     'y': button2_y
+        # }
+        #
+        # print(f"✅ Координаты для кнопки '2': ({button2_x}, {button2_y})")
+        #
+        # # Кнопка "3"
+        # print("\n4.3. Настройка координат кнопки '3':")
+        # print("Переместите мышь на кнопку '3' и нажмите Enter...")
+        # input()
+        # button3_x, button3_y = pyautogui.position()
+        #
+        # self.button_3_coords = {
+        #     'x': button3_x,
+        #     'y': button3_y
+        # }
+        #
+        # print(f"✅ Координаты для кнопки '3': ({button3_x}, {button3_y})")
+        #
+        # # Настройка координат для начала скроллинга
+        # print("\n4.4. Настройка координат для начала скроллинга:")
+        # print("Переместите мышь в область, где должен начаться скроллинг, и нажмите Enter...")
+        # input()
+        # scroll_x, scroll_y = pyautogui.position()
+        #
+        # self.scroll_start_coords = {
+        #     'x': scroll_x,
+        #     'y': scroll_y
+        # }
+        #
+        # print(f"✅ Координаты для начала скроллинга: ({scroll_x}, {scroll_y})")
+        #
         # Сохранение настроек
         self.save_config()
     
@@ -680,11 +767,15 @@ class GameAutomation:
         config = {
             'plus_button_region': self.plus_button_region,
             'stop_condition_region': self.stop_condition_region,
+            'sara_condition_region': self.sara_condition_region,
+            'search_button_coords': self.search_button_coords,
+            'search2_button_coords': self.search2_button_coords,
             'boy_button_coords': self.boy_button_coords,
-            'button_1_coords': self.button_1_coords,
-            'button_2_coords': self.button_2_coords,
-            'button_3_coords': self.button_3_coords,
-            'scroll_start_coords': self.scroll_start_coords
+            'back_button_coords': self.back_button_coords,
+            # 'button_1_coords': self.button_1_coords,
+            # 'button_2_coords': self.button_2_coords,
+            # 'button_3_coords': self.button_3_coords,
+            # 'scroll_start_coords': self.scroll_start_coords
         }
         
         import json
@@ -703,12 +794,16 @@ class GameAutomation:
                     config = json.load(f)
                 
                 self.plus_button_region = config.get('plus_button_region', self.plus_button_region)
+                self.sara_condition_region = config.get('sara_condition_region', self.sara_condition_region)
+                self.search_button_coords = config.get('search_button_coords', self.search_button_coords)
+                self.search2_button_coords = config.get('search2_button_coords', self.search2_button_coords)
+                self.back_button_coords = config.get('back_button_coords', self.back_button_coords)
                 self.stop_condition_region = config.get('stop_condition_region', self.stop_condition_region)
                 self.boy_button_coords = config.get('boy_button_coords', self.boy_button_coords)
-                self.button_1_coords = config.get('button_1_coords', self.button_1_coords)
-                self.button_2_coords = config.get('button_2_coords', self.button_2_coords)
-                self.button_3_coords = config.get('button_3_coords', self.button_3_coords)
-                self.scroll_start_coords = config.get('scroll_start_coords', self.scroll_start_coords)
+                # self.button_1_coords = config.get('button_1_coords', self.button_1_coords)
+                # self.button_2_coords = config.get('button_2_coords', self.button_2_coords)
+                # self.button_3_coords = config.get('button_3_coords', self.button_3_coords)
+                # self.scroll_start_coords = config.get('scroll_start_coords', self.scroll_start_coords)
                 
                 print("✅ Конфигурация загружена")
                 return True
@@ -716,6 +811,7 @@ class GameAutomation:
                 print(f"❌ Ошибка загрузки конфигурации: {e}")
         
         return False
+
 
 def main():
     """Основная функция"""
@@ -748,6 +844,7 @@ def main():
     
     # Запуск автоматизации
     automation.run_automation()
+
 
 if __name__ == "__main__":
     main() 

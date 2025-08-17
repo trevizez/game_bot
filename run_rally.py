@@ -37,6 +37,12 @@ class RallyAutomation:
             'width': 150,  # Замените на ваши размеры
             'height': 80   # Замените на ваши размеры
         }
+        self.sara_condition_region = {
+            'left': 100,   # Замените на ваши координаты
+            'top': 100,    # Замените на ваши координаты
+            'width': 150,  # Замените на ваши размеры
+            'height': 80   # Замените на ваши размеры
+        }
         
         # Координаты для кнопок (укажите свои)
         self.search_button_coords = {
@@ -261,8 +267,9 @@ class RallyAutomation:
         Returns:
             bool: True если нужно остановиться
         """
-        found, _ = self.find_button_on_screen('Стоп2', region=self.stop_condition_region)
-        return found
+        found, _ = self.find_button_on_screen('Стоп', region=self.stop_condition_region)
+        sara_found, _ = self.find_button_on_screen('Стоп2', region=self.sara_condition_region)
+        return found or sara_found
     
     def run_rally(self):
         """Запуск автоматизации рейдов"""
@@ -442,6 +449,7 @@ def main():
     
     # Запуск автоматизации рейдов
     automation.run_rally()
+
 
 if __name__ == "__main__":
     main()
